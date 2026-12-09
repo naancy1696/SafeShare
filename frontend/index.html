@@ -1,1 +1,37 @@
-<!-- SafeShare frontend starts here -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeShare - Secure Log Sharing</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>SafeShare</h1>
+        <p>Privacy-Safe Incident Report Builder</p>
+    </header>
+
+    <main>
+        <h2>Create a Safe Incident Report</h2>
+        <p>Paste your application logs below.</p>
+
+        <textarea
+            id="logInput"
+            placeholder="Paste your application logs here..."
+            rows="10">
+        </textarea>
+
+        <button id="scanButton">Scan Logs</button>
+
+        <section id="resultSection">
+            <h3>Sanitized Preview</h3>
+            <pre id="sanitizedOutput"></pre>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
