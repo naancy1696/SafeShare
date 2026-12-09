@@ -20,6 +20,20 @@ PATTERNS = {
     "DATABASE": re.compile(
         r"\b(?:mysql|postgres|postgresql)://[^\s]+",
         re.IGNORECASE
+    ),
+
+    "API_KEY": re.compile(
+        r"\b(?:API_KEY|SECRET_KEY|ACCESS_TOKEN)\s*[:=]\s*['\"]?([A-Za-z0-9._~+/-]{8,})['\"]?",
+        re.IGNORECASE
+    ),
+
+    "PASSWORD": re.compile(
+        r"\b(?:PASSWORD|DB_PASSWORD)\s*[:=]\s*['\"]?([^\s'\"]+)['\"]?",
+        re.IGNORECASE
+    ),
+
+    "AWS_KEY": re.compile(
+        r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"
     )
 }
 
@@ -38,11 +52,20 @@ def find_sensitive_data(text):
 
         for match in pattern.finditer(text):
 
+            # Capture only the secret value when a
+            # pattern contains a capturing group.
+            if match.lastindex:
+                value = match.group(1)
+                start, end = match.span(1)
+            else:
+                value = match.group()
+                start, end = match.span()
+
             findings.append({
                 "type": category,
-                "value": match.group(),
-                "start": match.start(),
-                "end": match.end()
+                "value": value,
+                "start": start,
+                "end": end
             })
 
     # Prefer longer matches when patterns overlap.
