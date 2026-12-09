@@ -1,0 +1,48 @@
+
+import sys
+import os
+import unittest
+
+sys.path.insert(
+    0,
+    os.path.join(os.path.dirname(__file__), "..", "backend")
+)
+
+from redactor import redact_sensitive_data
+
+
+class TestRedaction(unittest.TestCase):
+
+    def test_email_redaction(self):
+        text = "Contact user@example.com"
+        result = redact_sensitive_data(text)
+
+        self.assertNotIn("user@example.com", result["sanitized_text"])
+        self.assertIn("[EMAIL_1]", result["sanitized_text"])
+
+    def test_repeated_email(self):
+        text = "user@example.com logged in. user@example.com logged out."
+        result = redact_sensitive_data(text)
+
+        self.assertEqual(
+            result["sanitized_text"].count("[EMAIL_1]"),
+            2
+        )
+
+    def test_phone_redaction(self):
+        text = "Call 9876543210"
+        result = redact_sensitive_data(text)
+
+        self.assertNotIn("9876543210", result["sanitized_text"])
+        self.assertIn("[PHONE_1]", result["sanitized_text"])
+
+    def test_no_sensitive_data(self):
+        text = "Application started successfully"
+        result = redact_sensitive_data(text)
+
+        self.assertEqual(result["sanitized_text"], text)
+        self.assertEqual(result["total_unique_values"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
