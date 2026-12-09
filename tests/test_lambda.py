@@ -63,6 +63,32 @@ class TestLambdaHandler(unittest.TestCase):
 
         self.assertEqual(response["statusCode"], 413)
 
+    def test_options_request(self):
+        event = {
+            "requestContext": {
+                "http": {
+                    "method": "OPTIONS"
+                }
+            }
+        }
+
+        response = lambda_handler(event, None)
+
+        self.assertEqual(response["statusCode"], 200)
+
+    def test_method_not_allowed(self):
+        event = {
+            "requestContext": {
+                "http": {
+                    "method": "GET"
+                }
+            }
+        }
+
+        response = lambda_handler(event, None)
+
+        self.assertEqual(response["statusCode"], 405)
+
 
 if __name__ == "__main__":
     unittest.main()
