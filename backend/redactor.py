@@ -3,30 +3,30 @@ from detector import find_sensitive_data
 
 
 def redact_sensitive_data(text):
-    """
-    Detect and replace sensitive values.
-    Repeated values receive the same placeholder.
-    """
-
     findings = find_sensitive_data(text)
 
     replacements = {}
     counts = {}
-    redacted_text = text
 
-    # Replace from right to left so positions remain valid.
-    for item in reversed(findings):
-
+    # First pass: assign placeholders in the order
+    # sensitive values appear in the original text.
+    for item in findings:
         category = item["type"]
         value = item["value"]
         key = (category, value)
 
         if key not in replacements:
             counts[category] = counts.get(category, 0) + 1
+            replacements[key] = f"[{category}_{counts[category]}]"
 
-            replacements[key] = (
-                f"[{category}_{counts[category]}]"
-            )
+    # Second pass: replace values from right to left.
+    # This prevents earlier character positions from shifting.
+    redacted_text = text
+
+    for item in reversed(findings):
+        category = item["type"]
+        value = item["value"]
+        key = (category, value)
 
         placeholder = replacements[key]
 

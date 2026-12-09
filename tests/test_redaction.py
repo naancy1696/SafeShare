@@ -13,6 +13,18 @@ from redactor import redact_sensitive_data
 
 class TestRedaction(unittest.TestCase):
 
+
+    def test_email_placeholder_order(self):
+        text = "admin@example.com contacted user@example.com"
+
+        result = redact_sensitive_data(text)
+
+        self.assertIn(
+            "[EMAIL_1] contacted [EMAIL_2]",
+            result["sanitized_text"]
+        )
+
+
     def test_email_redaction(self):
         text = "Contact user@example.com"
         result = redact_sensitive_data(text)
